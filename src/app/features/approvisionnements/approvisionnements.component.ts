@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ApiService } from '@core/services/api.service';
+import { ToastService } from '@core/services/toast.service';
 import { Approvisionnement, Fournisseur, Produit } from '@core/models';
 
 @Component({
   selector: 'app-approvisionnements',
   standalone: true,
-  imports: [ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="page">
@@ -23,10 +25,6 @@ import { Approvisionnement, Fournisseur, Produit } from '@core/models';
           Nouveau
         </button>
       </div>
-
-      @if (error()) {
-        <div class="error-banner">{{ error() }}</div>
-      }
 
       <div class="card">
         <div class="table-wrap">
@@ -97,6 +95,9 @@ import { Approvisionnement, Fournisseur, Produit } from '@core/models';
                     <option [value]="f._links?.self?.href">{{ f.nom }}</option>
                   }
                 </select>
+                @if (createForm.get('fournisseurHref')?.invalid && createForm.get('fournisseurHref')?.touched) {
+                  <div class="invalid-feedback">Le fournisseur est requis</div>
+                }
               </div>
               <div class="form-group">
                 <label for="produitHref">Produit</label>
@@ -106,11 +107,20 @@ import { Approvisionnement, Fournisseur, Produit } from '@core/models';
                     <option [value]="p._links?.self?.href">{{ p.designation }}</option>
                   }
                 </select>
+                @if (createForm.get('produitHref')?.invalid && createForm.get('produitHref')?.touched) {
+                  <div class="invalid-feedback">Le produit est requis</div>
+                }
               </div>
               <div class="form-group">
                 <label for="quantiteCreate">Quantité</label>
                 <input id="quantiteCreate" type="number" formControlName="quantite" min="1" placeholder="ex: 500"
                        autofocus/>
+                @if (createForm.get('quantite')?.invalid && createForm.get('quantite')?.touched) {
+                  <div class="invalid-feedback">
+                    @if (createForm.get('quantite')?.errors?.['required']) { <span>La quantité est requise</span> }
+                    @if (createForm.get('quantite')?.errors?.['min']) { <span>Minimum 1</span> }
+                  </div>
+                }
               </div>
             </div>
             <div class="modal-actions">
@@ -137,6 +147,12 @@ import { Approvisionnement, Fournisseur, Produit } from '@core/models';
               <div class="form-group">
                 <label for="quantiteEdit">Nouvelle quantité</label>
                 <input id="quantiteEdit" type="number" formControlName="quantite" min="1" autofocus/>
+                @if (editForm.get('quantite')?.invalid && editForm.get('quantite')?.touched) {
+                  <div class="invalid-feedback">
+                    @if (editForm.get('quantite')?.errors?.['required']) { <span>La quantité est requise</span> }
+                    @if (editForm.get('quantite')?.errors?.['min']) { <span>Minimum 1</span> }
+                  </div>
+                }
               </div>
             </div>
             <div class="modal-actions">
@@ -154,6 +170,7 @@ import { Approvisionnement, Fournisseur, Produit } from '@core/models';
 export class ApprovisionnementsComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly fb = inject(FormBuilder);
+  private readonly toast = inject(ToastService);
 
   items = signal<Approvisionnement[]>([]);
   fournisseurs = signal<Fournisseur[]>([]);
@@ -178,15 +195,24 @@ export class ApprovisionnementsComponent implements OnInit {
 
   ngOnInit() {
     this.load();
-    this.api.getFournisseurs().subscribe(f => this.fournisseurs.set(f));
-    this.api.getProduits().subscribe(p => this.produits.set(p));
+    this.api.getFournisseurs().subscribe({
+      next: f => this.fournisseurs.set(f),
+      error: () => this.toast.error('Erreur de chargement des fournisseurs')
+    });
+    this.api.getProduits().subscribe({
+      next: p => this.produits.set(p),
+      error: () => this.toast.error('Erreur de chargement des produits')
+    });
   }
 
   load() {
     this.loading.set(true);
     this.api.getApprovisionnements().subscribe({
       next: data => { this.items.set(data); this.loading.set(false); },
-      error: () => { this.error.set('Erreur de chargement'); this.loading.set(false); }
+      error: () => { 
+        this.toast.error('Erreur de chargement des approvisionnements');
+        this.loading.set(false); 
+      }
     });
   }
 
@@ -202,7 +228,10 @@ export class ApprovisionnementsComponent implements OnInit {
   closeCreate() { this.showCreate.set(false); }
 
   submitCreate() {
-    if (this.createForm.invalid) return;
+    if (this.createForm.invalid) {
+      this.createForm.markAllAsTouched();
+      return;
+    }
     this.saving.set(true);
     const val = this.createForm.value;
     this.api.createApprovisionnement({
@@ -210,10 +239,16 @@ export class ApprovisionnementsComponent implements OnInit {
       produit: val.produitHref!,
       quantite: val.quantite!
     }).subscribe({
-      next: () => { this.saving.set(false); this.closeCreate(); this.load(); },
+      next: () => {
+        this.saving.set(false);
+        this.toast.success('Approvisionnement créé avec succès');
+        this.closeCreate();
+        this.load();
+      },
       error: err => {
         this.saving.set(false);
-        this.error.set(err?.error?.errors?.[0]?.message ?? 'Erreur lors de la création');
+        const msg = err?.error?.errors?.[0]?.message ?? 'Erreur lors de la création';
+        this.toast.error(msg);
       }
     });
   }
@@ -226,14 +261,23 @@ export class ApprovisionnementsComponent implements OnInit {
   closeEdit() { this.showEdit.set(false); }
 
   submitEdit() {
-    if (this.editForm.invalid) return;
+    if (this.editForm.invalid) {
+      this.editForm.markAllAsTouched();
+      return;
+    }
     this.saving.set(true);
     const val = this.editForm.value;
     this.api.updateApprovisionnement(val.id!, val.quantite!).subscribe({
-      next: () => { this.saving.set(false); this.closeEdit(); this.load(); },
+      next: () => {
+        this.saving.set(false);
+        this.toast.success('Quantité mise à jour');
+        this.closeEdit();
+        this.load();
+      },
       error: err => {
         this.saving.set(false);
-        this.error.set(err?.error?.errors?.[0]?.message ?? 'Erreur lors de la mise à jour');
+        const msg = err?.error?.errors?.[0]?.message ?? 'Erreur lors de la mise à jour';
+        this.toast.error(msg);
       }
     });
   }
@@ -242,8 +286,11 @@ export class ApprovisionnementsComponent implements OnInit {
     const id = this.getId(a);
     if (!confirm(`Supprimer cet approvisionnement (quantité: ${a.quantite}) ?`)) return;
     this.api.deleteApprovisionnement(id).subscribe({
-      next: () => this.load(),
-      error: () => this.error.set('Impossible de supprimer')
+      next: () => {
+        this.toast.success('Approvisionnement supprimé');
+        this.load();
+      },
+      error: () => this.toast.error('Impossible de supprimer')
     });
   }
 }

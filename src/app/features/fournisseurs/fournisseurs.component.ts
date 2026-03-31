@@ -2,6 +2,7 @@ import { Component, OnInit, signal, inject, ChangeDetectionStrategy } from '@ang
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ApiService } from '@core/services/api.service';
+import { ToastService } from '@core/services/toast.service';
 import { Fournisseur } from '@core/models';
 
 @Component({
@@ -23,10 +24,6 @@ import { Fournisseur } from '@core/models';
           Nouveau
         </button>
       </div>
-
-      @if (error()) {
-        <div class="error-banner">{{ error() }}</div>
-      }
 
       <div class="card">
         <div class="table-wrap">
@@ -81,6 +78,12 @@ import { Fournisseur } from '@core/models';
               <div class="form-group">
                 <label for="nom">Nom</label>
                 <input id="nom" formControlName="nom" placeholder="ex: Société ABC" autofocus />
+                @if (form.get('nom')?.invalid && form.get('nom')?.touched) {
+                  <div class="invalid-feedback">
+                    @if (form.get('nom')?.errors?.['required']) { <span>Le nom est requis</span> }
+                    @if (form.get('nom')?.errors?.['minlength']) { <span>Minimum 2 caractères</span> }
+                  </div>
+                }
               </div>
             </div>
             <div class="modal-actions">
@@ -98,6 +101,7 @@ import { Fournisseur } from '@core/models';
 export class FournisseursComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly fb = inject(FormBuilder);
+  private readonly toast = inject(ToastService);
 
   fournisseurs = signal<Fournisseur[]>([]);
   showModal = signal(false);
@@ -115,7 +119,10 @@ export class FournisseursComponent implements OnInit {
     this.loading.set(true);
     this.api.getFournisseurs().subscribe({
       next: data => { this.fournisseurs.set(data); this.loading.set(false); },
-      error: () => { this.error.set('Erreur de chargement'); this.loading.set(false); }
+      error: () => { 
+        this.toast.error('Erreur de chargement des fournisseurs');
+        this.loading.set(false); 
+      }
     });
   }
 
@@ -132,18 +139,23 @@ export class FournisseursComponent implements OnInit {
   closeModal() { this.showModal.set(false); }
 
   submit() {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     this.saving.set(true);
     const nom = this.form.value.nom?.trim() ?? '';
     this.api.createFournisseur({ nom }).subscribe({
       next: () => {
         this.saving.set(false);
+        this.toast.success('Fournisseur créé avec succès');
         this.closeModal();
         this.load();
       },
       error: err => {
         this.saving.set(false);
-        this.error.set(err?.error?.errors?.[0]?.message ?? 'Erreur lors de la création');
+        const msg = err?.error?.errors?.[0]?.message ?? 'Erreur lors de la création';
+        this.toast.error(msg);
       }
     });
   }
@@ -152,8 +164,11 @@ export class FournisseursComponent implements OnInit {
     const id = this.getId(f);
     if (!confirm(`Supprimer "${f.nom}" ?`)) return;
     this.api.deleteFournisseur(id).subscribe({
-      next: () => this.load(),
-      error: () => this.error.set('Impossible de supprimer ce fournisseur')
+      next: () => {
+        this.toast.success('Fournisseur supprimé');
+        this.load();
+      },
+      error: () => this.toast.error('Impossible de supprimer ce fournisseur')
     });
   }
 }

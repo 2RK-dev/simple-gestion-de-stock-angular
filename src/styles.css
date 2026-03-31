@@ -201,7 +201,7 @@ select option { background: var(--surface-2); }
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), serif;
 }
 
 .badge-create { background: rgba(59,130,246,0.15); color: var(--create-color); }
@@ -267,7 +267,7 @@ select option { background: var(--surface-2); }
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: -0.04em;
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), serif;
   line-height: 1;
 }
 
@@ -298,5 +298,15 @@ select option { background: var(--surface-2); }
 @keyframes fadeIn  { from { opacity: 0 } to { opacity: 1 } }
 @keyframes slideUp { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: translateY(0) } }
 
-/* ── Mono values ── */
-.mono { font-family: var(--font-mono); }
+.invalid-feedback {
+  color: var(--danger);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+input.ng-invalid.ng-touched, select.ng-invalid.ng-touched {
+  border-color: var(--danger);
+}
+
+.mono {
+  font-family: var(--font-mono), serif; }

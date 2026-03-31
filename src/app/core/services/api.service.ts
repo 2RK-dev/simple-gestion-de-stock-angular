@@ -12,7 +12,7 @@ export class ApiService {
     // ── Fournisseurs ──────────────────────────────────────────────────────────
 
     getFournisseurs(): Observable<Fournisseur[]> {
-        return this.http.get<HalPage<Fournisseur>>(`${BASE}/fournisseurs?size=100`).pipe(
+        return this.http.get<HalPage<Fournisseur>>(`${BASE}/fournisseurs?size=100&sort=nom`).pipe(
             map(r => r._embedded?.["fournisseurs"] ?? [])
         );
     }
@@ -28,7 +28,7 @@ export class ApiService {
     // ── Produits ──────────────────────────────────────────────────────────────
 
     getProduits(): Observable<Produit[]> {
-        return this.http.get<HalPage<Produit>>(`${BASE}/produits?size=100`).pipe(
+        return this.http.get<HalPage<Produit>>(`${BASE}/produits?size=100&sort=designation`).pipe(
             map(r => r._embedded?.["produits"] ?? [])
         );
     }

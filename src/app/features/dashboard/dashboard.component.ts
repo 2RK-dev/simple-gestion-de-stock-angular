@@ -1,6 +1,7 @@
 import { Component, OnInit, signal, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ApiService } from '@core/services/api.service';
+import { ToastService } from '@core/services/toast.service';
 import { AuditEntry } from '@core/models';
 
 @Component({
@@ -91,15 +92,15 @@ import { AuditEntry } from '@core/models';
             Actualiser
           </button>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
+        <div class="table-wrap" style="max-height: calc(100vh - 450px); overflow-y: auto; position: relative;">
+          <table style="position: relative; border-collapse: separate; border-spacing: 0;">
+            <thead style="position: sticky; top: 0; z-index: 10; background: var(--surface);">
             <tr>
-              <th>#</th>
-              <th>Opération</th>
-              <th>Ancienne quantité</th>
-              <th>Nouvelle quantité</th>
-              <th>Date</th>
+              <th style="border-bottom: 1px solid var(--border);">#</th>
+              <th style="border-bottom: 1px solid var(--border);">Opération</th>
+              <th style="border-bottom: 1px solid var(--border);">Ancienne quantité</th>
+              <th style="border-bottom: 1px solid var(--border);">Nouvelle quantité</th>
+              <th style="border-bottom: 1px solid var(--border);">Date</th>
             </tr>
             </thead>
             <tbody>
@@ -144,6 +145,7 @@ import { AuditEntry } from '@core/models';
 })
 export class DashboardComponent implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
 
   auditLog = signal<AuditEntry[]>([]);
   loading = signal(false);
@@ -174,7 +176,9 @@ export class DashboardComponent implements OnInit {
         this.loading.set(false);
       },
       error: () => {
-        this.error.set('Erreur de chargement du journal d\'audit');
+        const msg = 'Erreur de chargement du journal d\'audit';
+        this.error.set(msg);
+        this.toast.error(msg);
         this.loading.set(false);
       }
     });

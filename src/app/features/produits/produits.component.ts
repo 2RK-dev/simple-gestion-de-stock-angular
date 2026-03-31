@@ -2,10 +2,12 @@ import { Component, OnInit, signal, inject, ChangeDetectionStrategy } from '@ang
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { ApiService } from '@core/services/api.service';
+import { ToastService } from '@core/services/toast.service';
 import { Produit } from '@core/models';
 
 @Component({
   selector: 'app-produits',
+  standalone: true,
   imports: [CommonModule, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -23,10 +25,6 @@ import { Produit } from '@core/models';
           Nouveau
         </button>
       </div>
-
-      @if (error()) {
-        <div class="error-banner">{{ error() }}</div>
-      }
 
       <div class="card">
         <div class="table-wrap">
@@ -89,10 +87,22 @@ import { Produit } from '@core/models';
               <div class="form-group">
                 <label for="nom">Nom</label>
                 <input id="nom" formControlName="nom" placeholder="ex: Ciment Portland" autofocus/>
+                @if (form.get('nom')?.invalid && form.get('nom')?.touched) {
+                  <div class="invalid-feedback">
+                    @if (form.get('nom')?.errors?.['required']) { <span>Le nom est requis</span> }
+                    @if (form.get('nom')?.errors?.['minlength']) { <span>Minimum 2 caractères</span> }
+                  </div>
+                }
               </div>
               <div class="form-group">
                 <label for="stock">Stock initial</label>
                 <input id="stock" type="number" formControlName="stock" placeholder="0" min="0"/>
+                @if (form.get('stock')?.invalid && form.get('stock')?.touched) {
+                  <div class="invalid-feedback">
+                    @if (form.get('stock')?.errors?.['required']) { <span>Le stock est requis</span> }
+                    @if (form.get('stock')?.errors?.['min']) { <span>Le stock ne peut pas être négatif</span> }
+                  </div>
+                }
               </div>
             </div>
             <div class="modal-actions">
@@ -110,6 +120,7 @@ import { Produit } from '@core/models';
 export class ProduitsComponent implements OnInit {
   private readonly api = inject(ApiService);
   private readonly fb = inject(FormBuilder);
+  private readonly toast = inject(ToastService);
 
   produits = signal<Produit[]>([]);
   showModal = signal(false);
@@ -128,7 +139,10 @@ export class ProduitsComponent implements OnInit {
     this.loading.set(true);
     this.api.getProduits().subscribe({
       next: data => { this.produits.set(data); this.loading.set(false); },
-      error: () => { this.error.set('Erreur de chargement'); this.loading.set(false); }
+      error: () => { 
+        this.toast.error('Erreur de chargement des produits');
+        this.loading.set(false); 
+      }
     });
   }
 
@@ -145,17 +159,26 @@ export class ProduitsComponent implements OnInit {
   closeModal() { this.showModal.set(false); }
 
   submit() {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     this.saving.set(true);
     const val = this.form.value;
     this.api.createProduit({
       designation: val.nom?.trim() ?? '',
       stock: val.stock ?? 0
     }).subscribe({
-      next: () => { this.saving.set(false); this.closeModal(); this.load(); },
+      next: () => {
+        this.saving.set(false);
+        this.toast.success('Produit créé avec succès');
+        this.closeModal();
+        this.load();
+      },
       error: err => {
         this.saving.set(false);
-        this.error.set(err?.error?.errors?.[0]?.message ?? 'Erreur lors de la création');
+        const msg = err?.error?.errors?.[0]?.message ?? 'Erreur lors de la création';
+        this.toast.error(msg);
       }
     });
   }
@@ -164,8 +187,11 @@ export class ProduitsComponent implements OnInit {
     const id = this.getId(p);
     if (!confirm(`Supprimer "${p.designation}" ?`)) return;
     this.api.deleteProduit(id).subscribe({
-      next: () => this.load(),
-      error: () => this.error.set('Impossible de supprimer ce produit')
+      next: () => {
+        this.toast.success('Produit supprimé');
+        this.load();
+      },
+      error: () => this.toast.error('Impossible de supprimer ce produit')
     });
   }
 }
