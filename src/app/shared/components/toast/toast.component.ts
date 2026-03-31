@@ -64,7 +64,7 @@ import { ToastService } from '@core/services/toast.service';
       border-left: 4px solid var(--warning);
     }
     .toast-message {
-      font-size: 0.875rem;
+      font-size: 1rem;
       color: var(--text);
     }
     .toast-close {

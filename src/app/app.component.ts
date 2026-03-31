@@ -133,8 +133,8 @@ import { AuthService } from '@core/services/auth.service';
     }
 
     .nav-section-label {
-      font-size: 0.65rem;
-      font-weight: 600;
+      font-size: 0.75rem;
+      font-weight: 700;
       letter-spacing: 0.1em;
       color: var(--text-muted);
       padding: 0 0.5rem;
@@ -150,7 +150,7 @@ import { AuthService } from '@core/services/auth.service';
       border-radius: 6px;
       color: var(--text-muted);
       text-decoration: none;
-      font-size: 0.875rem;
+      font-size: 0.9375rem;
       font-weight: 500;
       transition: all 0.15s ease;
       background: none;
@@ -187,7 +187,7 @@ import { AuthService } from '@core/services/auth.service';
     .sidebar-footer {
       padding: 1rem 1.25rem;
       border-top: 1px solid var(--border);
-      font-size: 0.7rem;
+      font-size: 0.8125rem;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.05em;

@@ -139,7 +139,7 @@ import { Approvisionnement, Fournisseur, Produit } from '@core/models';
       <div class="modal-backdrop" (click)="closeEdit()">
         <div class="modal" (click)="$event.stopPropagation()">
           <h2 class="modal-title">Modifier la quantité</h2>
-          <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem">
+          <p style="font-size:0.9375rem;color:var(--text-muted);margin-bottom:1rem">
             Seule la quantité peut être modifiée. Pour changer le produit ou le fournisseur, supprimez et recréez.
           </p>
           <form [formGroup]="editForm" (ngSubmit)="submitEdit()">

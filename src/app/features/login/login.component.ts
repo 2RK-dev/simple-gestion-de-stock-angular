@@ -87,7 +87,7 @@ import { AuthService } from '@core/services/auth.service';
       color: var(--text-muted);
       text-align: center;
       margin-bottom: 2rem;
-      font-size: 0.875rem;
+      font-size: 1rem;
     }
     .form-group {
       display: flex;
@@ -95,16 +95,16 @@ import { AuthService } from '@core/services/auth.service';
       gap: 0.5rem;
     }
     label {
-      font-size: 0.875rem;
+      font-size: 0.9375rem;
       font-weight: 500;
     }
     input {
-      padding: 0.625rem 0.875rem;
+      padding: 0.75rem 1rem;
       border: 1px solid var(--border);
       border-radius: 6px;
       background-color: var(--surface);
       color: var(--text);
-      font-size: 0.875rem;
+      font-size: 1rem;
     }
     input:focus {
       outline: none;

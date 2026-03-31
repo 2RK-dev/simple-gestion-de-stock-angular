@@ -21,33 +21,33 @@ import { AuditEntry } from '@core/models';
       }
 
       <!-- Stat cards -->
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.5rem">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1rem">
         <div class="stat-card">
           <span class="stat-label">Insertions</span>
           <span class="stat-value stat-create">{{ stats().creates }}</span>
-          <span style="font-size:0.75rem;color:var(--text-muted)">opérations CREATE</span>
+          <span style="font-size:0.875rem;color:var(--text-muted)">opérations CREATE</span>
         </div>
         <div class="stat-card">
           <span class="stat-label">Modifications</span>
           <span class="stat-value stat-update">{{ stats().updates }}</span>
-          <span style="font-size:0.75rem;color:var(--text-muted)">opérations UPDATE</span>
+          <span style="font-size:0.875rem;color:var(--text-muted)">opérations UPDATE</span>
         </div>
         <div class="stat-card">
           <span class="stat-label">Suppressions</span>
           <span class="stat-value stat-delete">{{ stats().deletes }}</span>
-          <span style="font-size:0.75rem;color:var(--text-muted)">opérations DELETE</span>
+          <span style="font-size:0.875rem;color:var(--text-muted)">opérations DELETE</span>
         </div>
       </div>
 
       <!-- Total bar -->
       @if (total() > 0) {
-        <div class="card" style="margin-bottom:1.5rem;padding:1.25rem">
+        <div class="card" style="margin-bottom:1rem;padding:1.25rem">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
             <span
-                style="font-size:0.75rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em">
+                style="font-size:0.8125rem;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em">
               Répartition des opérations
             </span>
-            <span class="mono" style="font-size:0.8rem;color:var(--text-muted)">{{ total() }} total</span>
+            <span class="mono" style="font-size:0.875rem;color:var(--text-muted)">{{ total() }} total</span>
           </div>
           <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px">
             @if (stats().creates > 0) {
@@ -60,17 +60,17 @@ import { AuditEntry } from '@core/models';
           }
           </div>
           <div style="display:flex;gap:1.5rem;margin-top:0.75rem">
-            <div style="display:flex;align-items:center;gap:0.375rem;font-size:0.75rem;color:var(--text-muted)">
+            <div style="display:flex;align-items:center;gap:0.375rem;font-size:0.875rem;color:var(--text-muted)">
 			  <span
                   style="width:8px;height:8px;border-radius:2px;background:var(--create-color);display:inline-block"></span>
               CREATE {{ createPct() }}%
             </div>
-            <div style="display:flex;align-items:center;gap:0.375rem;font-size:0.75rem;color:var(--text-muted)">
+            <div style="display:flex;align-items:center;gap:0.375rem;font-size:0.875rem;color:var(--text-muted)">
 			  <span
                   style="width:8px;height:8px;border-radius:2px;background:var(--update-color);display:inline-block"></span>
               UPDATE {{ updatePct() }}%
             </div>
-            <div style="display:flex;align-items:center;gap:0.375rem;font-size:0.75rem;color:var(--text-muted)">
+            <div style="display:flex;align-items:center;gap:0.375rem;font-size:0.875rem;color:var(--text-muted)">
 			  <span
                   style="width:8px;height:8px;border-radius:2px;background:var(--delete-color);display:inline-block"></span>
               DELETE {{ deletePct() }}%
@@ -115,33 +115,46 @@ import { AuditEntry } from '@core/models';
                       {{ entry.action }}
                     </span>
                 </td>
-                <td style="color:var(--text-muted);font-size:0.8rem">
+                <td style="color:var(--text-muted)">
                   {{ entry.date ? (entry.date | date:'dd/MM/yyyy HH:mm') : '—' }}
                 </td>
-                <td style="color:var(--text-muted);font-size:0.8rem">
+                <td style="color:var(--text-muted)">
                   {{ entry.produitDesignation || '—' }}
                 </td>
-                <td style="color:var(--text-muted);font-size:0.8rem">
+                <td style="color:var(--text-muted)">
                   {{ entry.nomFournisseur || '—' }}
                 </td>
-                <td class="mono" style="color:var(--text-muted)">
-                  {{ entry.qteEntreeAncien != null ? entry.qteEntreeAncien : '—' }}
-                  ->
-                  {{ entry.qteEntreeNouveau != null ? entry.qteEntreeNouveau : '—' }}
+                <td>
+                  <div style="display:grid; grid-template-columns:3ch auto 3ch; align-items:center; gap:0.5rem; justify-content:start">
+                    <span class="mono" style="color:var(--text-muted); font-size:0.9375rem; text-align:right">
+                      {{ entry.qteEntreeAncien != null ? entry.qteEntreeAncien : '0' }}
+                    </span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="color:var(--text-subtle)">
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                      <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                    <span class="badge"
+                          style="min-width:3.5ch; justify-content:center"
+                          [class.badge-success]="(entry.qteEntreeNouveau ?? 0) > (entry.qteEntreeAncien ?? 0)"
+                          [class.badge-danger]="(entry.qteEntreeNouveau ?? 0) < (entry.qteEntreeAncien ?? 0)"
+                          [class.badge-neutral]="(entry.qteEntreeNouveau ?? 0) === (entry.qteEntreeAncien ?? 0)">
+                      {{ entry.qteEntreeNouveau != null ? entry.qteEntreeNouveau : '0' }}
+                    </span>
+                  </div>
                 </td>
-                <td style="color:var(--text-muted);font-size:0.8rem">
+                <td style="color:var(--text-muted)">
                   {{ entry.utilisateur || '—' }}
                 </td>
               </tr>
             } @empty {
               @if (!loading()) {
                 <tr>
-                  <td colspan="5" class="empty">Aucune entrée d'audit</td>
+                  <td colspan="6" class="empty">Aucune entrée d'audit</td>
                 </tr>
               }
             } @if (loading()) {
               <tr>
-                <td colspan="5" class="empty">Chargement...</td>
+                <td colspan="6" class="empty">Chargement...</td>
               </tr>
             }
             </tbody>
