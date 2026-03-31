@@ -30,7 +30,9 @@ export interface AuditEntry {
   qteEntreeAncien?: number;
   qteEntreeNouveau?: number;
   date?: string;
-  approvisionnement?: Approvisionnement;
+  nomFournisseur: string,
+  produitDesignation: string,
+  utilisateur: string;
 }
 
 export interface AuditStats {

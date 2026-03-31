@@ -96,17 +96,17 @@ import { AuditEntry } from '@core/models';
           <table style="position: relative; border-collapse: separate; border-spacing: 0;">
             <thead style="position: sticky; top: 0; z-index: 10; background: var(--surface);">
             <tr>
-              <th style="border-bottom: 1px solid var(--border);">#</th>
               <th style="border-bottom: 1px solid var(--border);">Opération</th>
-              <th style="border-bottom: 1px solid var(--border);">Ancienne quantité</th>
-              <th style="border-bottom: 1px solid var(--border);">Nouvelle quantité</th>
               <th style="border-bottom: 1px solid var(--border);">Date</th>
+              <th style="border-bottom: 1px solid var(--border);">Produit</th>
+              <th style="border-bottom: 1px solid var(--border);">Fournisseur</th>
+              <th style="border-bottom: 1px solid var(--border);">Quantité entrée</th>
+              <th style="border-bottom: 1px solid var(--border);">Utilisateur</th>
             </tr>
             </thead>
             <tbody>
             @for (entry of auditLog(); track entry.id) {
               <tr>
-                <td class="mono" style="color:var(--text-muted)">{{ entry.id }}</td>
                 <td>
                     <span class="badge"
                           [class.badge-create]="entry.action === 'INSERT'"
@@ -115,14 +115,22 @@ import { AuditEntry } from '@core/models';
                       {{ entry.action }}
                     </span>
                 </td>
+                <td style="color:var(--text-muted);font-size:0.8rem">
+                  {{ entry.date ? (entry.date | date:'dd/MM/yyyy HH:mm') : '—' }}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.8rem">
+                  {{ entry.produitDesignation || '—' }}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.8rem">
+                  {{ entry.nomFournisseur || '—' }}
+                </td>
                 <td class="mono" style="color:var(--text-muted)">
                   {{ entry.qteEntreeAncien != null ? entry.qteEntreeAncien : '—' }}
-                </td>
-                <td class="mono">
+                  ->
                   {{ entry.qteEntreeNouveau != null ? entry.qteEntreeNouveau : '—' }}
                 </td>
                 <td style="color:var(--text-muted);font-size:0.8rem">
-                  {{ entry.date ? (entry.date | date:'dd/MM/yyyy HH:mm') : '—' }}
+                  {{ entry.utilisateur || '—' }}
                 </td>
               </tr>
             } @empty {
