@@ -21,5 +21,19 @@ export const guestGuard = () => {
     return true;
   }
 
-  return router.navigate(['/dashboard']);
+  const redirectPath = authService.isAdmin() ? '/dashboard' : '/produits';
+  return router.navigate([redirectPath]);
+};
+
+export const roleGuard = (allowedRoles: ('ADMIN' | 'USER')[]) => {
+  const authService = inject(AuthService);
+  const router = inject(Router);
+  const role = authService.role();
+
+  if (role && allowedRoles.includes(role)) {
+    return true;
+  }
+
+  const redirectPath = authService.isAdmin() ? '/dashboard' : '/produits';
+  return router.navigate([redirectPath]);
 };

@@ -6,6 +6,7 @@ import { Observable, tap } from 'rxjs';
 export interface User {
   username: string;
   accessToken: string;
+  role: "ADMIN" | "USER";
 }
 
 export interface LoginCredentials {
@@ -24,6 +25,8 @@ export class AuthService {
 
   user = this._user.asReadonly();
   isAuthenticated = computed(() => !!this._user());
+  role = computed(() => this._user()?.role ?? null);
+  isAdmin = computed(() => this.role() === 'ADMIN');
   
   private loadUser(): User | null {
     const userJson = localStorage.getItem('user');

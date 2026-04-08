@@ -151,7 +151,8 @@ export class LoginComponent {
 
     this.authService.login(this.loginForm.getRawValue()).subscribe({
       next: () => {
-        this.router.navigate(['/dashboard']);
+        const redirectPath = this.authService.isAdmin() ? '/dashboard' : '/produits';
+        this.router.navigate([redirectPath]);
       },
       error: (err) => {
         this.loading.set(false);
