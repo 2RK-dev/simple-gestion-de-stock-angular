@@ -4,7 +4,7 @@ import { map, Observable } from 'rxjs';
 import { Approvisionnement, AuditEntry, Fournisseur, HalPage, Produit } from '../models';
 import { environment } from "@environment";
 
-const BASE = environment.apiBaseUrl;
+const BASE = environment.apiBaseUrl + "/api";
 
 @Injectable({providedIn: 'root'})
 export class ApiService {
