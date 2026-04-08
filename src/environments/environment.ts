@@ -1,3 +1,3 @@
 export const environment = {
-    apiBaseUrl: "http://localhost:8080",
+    apiBaseUrl: "https://gestiondestock-686p.onrender.com",
 };
