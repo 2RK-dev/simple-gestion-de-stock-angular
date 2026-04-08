@@ -2,8 +2,9 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { Approvisionnement, AuditEntry, Fournisseur, HalPage, Produit } from '../models';
+import { environment } from "@environment";
 
-const BASE = 'http://localhost:8080/api';
+const BASE = environment.apiBaseUrl;
 
 @Injectable({providedIn: 'root'})
 export class ApiService {
